@@ -34,7 +34,7 @@ def valid_lab(**overrides):
 
 def test_published_catalog_loads():
     labs = load_catalog(CATALOG)
-    assert len(labs) == 8
+    assert len(labs) == 9
     by_id = {lab.id: lab for lab in labs}
     assert by_id["001"].slug == "know-your-agent"
     assert by_id["001"].reader_title_text == "Know Your Agent"
@@ -85,6 +85,12 @@ def test_published_catalog_loads():
     assert by_id["008"].newsletter_is_placeholder is True
     assert by_id["008"].published_newsletter_url is None
     assert by_id["008"].edition_number == 8
+    assert by_id["009"].slug == "five-minute-defense-clock"
+    assert by_id["009"].lab_url == "/labs/five-minute-defense-clock"
+    assert by_id["009"].newsletter_url == "[EDITION_9_NEWSLETTER_URL]"
+    assert by_id["009"].newsletter_is_placeholder is True
+    assert by_id["009"].published_newsletter_url is None
+    assert by_id["009"].edition_number == 9
     assert by_id["001"].newsletter_is_placeholder is False
     assert by_id["001"].published_newsletter_url is not None
 
@@ -113,9 +119,9 @@ def test_latest_lab_selects_highest_published_edition():
     labs = load_catalog(CATALOG)
     latest = latest_lab(labs)
     assert latest is not None
-    assert latest.id == "008"
-    assert latest.edition_number == 8
-    assert latest.title == "Agent Threat Model"
+    assert latest.id == "009"
+    assert latest.edition_number == 9
+    assert latest.title == "The Five-Minute Defense Clock"
 
 
 def test_latest_lab_excludes_draft_and_on_the_desk(tmp_path):

@@ -1,0 +1,273 @@
+presets:
+  - id: owner_unknown
+    title: Owner unknown
+    short_description: The alert arrived, but the credential owner and dependencies are missing.
+    category: ownership
+    expected_outcome: applied_and_verified
+    opening_alert: >-
+      Cedar Quill Markets alert CQ-SEC-4418: service credential cq-svc-billing-reader
+      may have been exposed in a leaked support log. Owner and dependency map are blank.
+    initial_facts: []
+    sensible_path:
+      - acknowledge_alert
+      - search_owner_directory
+      - check_dependency_map
+      - apply_temporary_restriction
+      - inspect_independent_evidence
+    delay_or_risk_path:
+      - broadcast_slack_hunt
+      - escalate_without_owner
+      - blanket_revoke_without_context
+    preparation_record: >-
+      Keep an ownership and dependency register for every service credential, with an
+      on-call owner and a preapproved temporary restriction path.
+    actions:
+      - action_id: acknowledge_alert
+        label: Acknowledge the alert
+        description: Record that the defender has seen the fictional alert.
+        advances_seconds: 15
+        sets_milestones: [alert_acknowledged]
+        path_quality: sensible
+        teaching_note: Acknowledgement starts the clock of attention; it is not containment.
+
+      - action_id: broadcast_slack_hunt
+        label: Broadcast “who owns this?” in a large Slack channel
+        description: Ask broadly instead of using an ownership register.
+        advances_seconds: 120
+        requires_facts: []
+        grants_facts: [partial_owner_hint]
+        path_quality: delay
+        teaching_note: Broad discovery burns scarce minutes and still leaves dependencies unclear.
+
+      - action_id: escalate_without_owner
+        label: Escalate to incident command without an owner
+        description: Hand off the alert before ownership or impact is known.
+        advances_seconds: 90
+        path_quality: delay
+        teaching_note: Escalation without ownership transfers delay; it does not contain the credential.
+
+      - action_id: search_owner_directory
+        label: Search the ownership directory
+        description: Look up the credential in the fictional CMDB ownership index.
+        advances_seconds: 75
+        grants_facts: [owner_known]
+        path_quality: sensible
+        teaching_note: Ownership discovery is on the critical path when the register is missing.
+
+      - action_id: check_dependency_map
+        label: Check the dependency map
+        description: Identify services that would break if the credential is revoked outright.
+        advances_seconds: 60
+        requires_facts: [owner_known]
+        grants_facts: [dependencies_known]
+        path_quality: sensible
+        teaching_note: Dependency context turns a blunt revoke into a bounded decision.
+
+      - action_id: blanket_revoke_without_context
+        label: Revoke the credential immediately without owner or dependency context
+        description: Apply a hard revoke while ownership is still unknown.
+        advances_seconds: 40
+        sets_milestones: [containment_applied]
+        evidence_id: evid-owner-unknown-revoke-ticket
+        evidence_independence: self_report
+        evidence_summary: Ticketing system shows “revoke requested.”
+        availability_note: Unknown callers may fail without a rollback owner.
+        residual_exposure: Alternate credentials or cached tokens may still work.
+        path_quality: disruption
+        teaching_note: Action without context can create outages and still leave verification gaps.
+
+      - action_id: apply_temporary_restriction
+        label: Apply a temporary restriction for the named credential
+        description: Disable new authentications for cq-svc-billing-reader only.
+        advances_seconds: 45
+        requires_facts: [owner_known, dependencies_known]
+        sets_milestones: [containment_applied]
+        evidence_id: evid-owner-unknown-restrict-cmd
+        evidence_independence: self_report
+        evidence_summary: Control UI reports “restriction submitted.”
+        availability_note: Billing batch jobs that still need rotation may queue briefly.
+        residual_exposure: Existing sessions may remain valid until independently checked.
+        path_quality: sensible
+        teaching_note: A bounded restriction is applied—but the control’s own message is not proof.
+
+      - action_id: inspect_independent_evidence
+        label: Inspect independent control-plane evidence
+        description: Check fictional identity and network telemetry outside the agent or ticket.
+        advances_seconds: 105
+        requires_facts: [owner_known, dependencies_known]
+        sets_milestones: [containment_verified]
+        evidence_id: evid-owner-unknown-idp-deny
+        evidence_independence: independent
+        evidence_summary: Identity-provider denies and network deny logs show no successful use after restriction.
+        path_quality: sensible
+        teaching_note: Independent evidence is what turns “applied” into “verified.”
+
+  - id: production_dependency
+    title: Production dependency
+    short_description: The owner is known, but outright revocation risks disrupting a critical service.
+    category: availability
+    expected_outcome: applied_and_verified
+    opening_alert: >-
+      Cedar Quill Markets alert CQ-SEC-4502: credential cq-svc-checkout-token may be exposed.
+      Owner is Payments Platform. Checkout API depends on this credential for card-auth handoff.
+    initial_facts: [owner_known, dependencies_known]
+    sensible_path:
+      - acknowledge_alert
+      - assess_preapproved_restriction
+      - apply_preapproved_restriction
+      - verify_restriction_evidence
+    delay_or_risk_path:
+      - wait_for_emergency_approval
+      - full_revoke_now
+    preparation_record: >-
+      Preapprove a narrower temporary restriction for high-dependency credentials, including
+      who may apply it, what remains exposed, and how verification is collected.
+    actions:
+      - action_id: acknowledge_alert
+        label: Acknowledge the alert
+        description: Confirm receipt while keeping checkout impact in view.
+        advances_seconds: 15
+        sets_milestones: [alert_acknowledged]
+        path_quality: sensible
+        teaching_note: Fast acknowledgement still leaves the availability tradeoff unresolved.
+
+      - action_id: wait_for_emergency_approval
+        label: Wait for a new emergency approval to revoke
+        description: Open an approval thread instead of using a preapproved path.
+        advances_seconds: 250
+        path_quality: delay
+        teaching_note: Waiting for a brand-new approval can consume the whole five-minute window.
+
+      - action_id: assess_preapproved_restriction
+        label: Assess the preapproved temporary restriction
+        description: Review the narrower restriction that disables the leaked token while allowing a rotation window.
+        advances_seconds: 40
+        grants_facts: [preapproved_path_ready]
+        availability_note: Checkout stays up if the temporary restriction is used instead of a hard revoke.
+        residual_exposure: The temporary path still allows a short rotation window for in-flight jobs.
+        path_quality: sensible
+        teaching_note: Preapproved narrower controls trade residual exposure for availability.
+
+      - action_id: full_revoke_now
+        label: Fully revoke the credential now
+        description: Cut all uses of cq-svc-checkout-token immediately.
+        advances_seconds: 35
+        sets_milestones: [containment_applied]
+        evidence_id: evid-prod-full-revoke
+        evidence_independence: self_report
+        evidence_summary: Secrets manager marks the credential deleted.
+        availability_note: Checkout API authentication fails for live traffic until a replacement is deployed.
+        residual_exposure: Disruption is immediate; verification of all callers may still be incomplete.
+        path_quality: disruption
+        teaching_note: >-
+          Full revoke may be necessary later, but applying it is not the same as safe containment:
+          checkout is disrupted, and the result is still unverified without independent evidence.
+
+      - action_id: apply_preapproved_restriction
+        label: Apply the preapproved temporary restriction
+        description: Disable new use of the leaked token under the documented temporary control.
+        advances_seconds: 45
+        requires_facts: [preapproved_path_ready]
+        sets_milestones: [containment_applied]
+        evidence_id: evid-prod-temp-restrict
+        evidence_independence: self_report
+        evidence_summary: Control plane UI shows temporary restriction submitted.
+        availability_note: Checkout continues on the rotation window; some batch retries may slow.
+        residual_exposure: In-flight tokens in the rotation window remain a residual risk until verified.
+        path_quality: sensible
+        teaching_note: Applied under a preapproved path—still needs independent verification.
+
+      - action_id: verify_restriction_evidence
+        label: Verify with independent telemetry
+        description: Confirm deny outcomes from identity and edge telemetry, not the control UI alone.
+        advances_seconds: 200
+        requires_facts: [preapproved_path_ready]
+        sets_milestones: [containment_verified]
+        evidence_id: evid-prod-edge-denies
+        evidence_independence: independent
+        evidence_summary: Edge auth telemetry shows denies for the leaked token and no successful checkout auth with it.
+        path_quality: sensible
+        teaching_note: Independent telemetry separates “we clicked restrict” from “it worked.”
+
+  - id: verification_gap
+    title: Verification gap
+    short_description: A restriction was claimed, but independent evidence is incomplete.
+    category: evidence
+    expected_outcome: applied_not_verified
+    opening_alert: >-
+      Cedar Quill Markets alert CQ-SEC-4588 follow-up: on-call reports that cq-svc-ledger-writer
+      was restricted after a suspected exposure. The ticket is already marked closed.
+    initial_facts: [owner_known, restriction_claimed]
+    sensible_path:
+      - acknowledge_alert
+      - confirm_applied_in_control_plane
+      - request_independent_telemetry
+      - accept_incomplete_evidence
+    delay_or_risk_path:
+      - accept_ticket_as_proof
+      - mark_verified_without_evidence
+    preparation_record: >-
+      Define the independent evidence sources required before any containment is marked verified,
+      and keep those queries ready before an alert arrives.
+    actions:
+      - action_id: acknowledge_alert
+        label: Acknowledge the follow-up alert
+        description: Accept the case without treating the closed ticket as proof.
+        advances_seconds: 15
+        sets_milestones: [alert_acknowledged]
+        path_quality: sensible
+        teaching_note: A closed ticket is a workflow state, not containment assurance.
+
+      - action_id: accept_ticket_as_proof
+        label: Accept the closed ticket as proof of containment
+        description: Treat the ticket resolution note as verification.
+        advances_seconds: 20
+        evidence_id: evid-gap-ticket-closed
+        evidence_independence: self_report
+        evidence_summary: Ticket CQ-SEC-4588 marked “restricted and closed.”
+        path_quality: uncertain
+        teaching_note: Ticket closure cannot set the verified milestone.
+
+      - action_id: mark_verified_without_evidence
+        label: Mark containment verified without new evidence
+        description: Attempt to declare success from the restriction claim alone.
+        advances_seconds: 10
+        sets_milestones: [containment_verified]
+        evidence_id: evid-gap-self-declare
+        evidence_independence: self_report
+        evidence_summary: Operator note says “looks good.”
+        path_quality: uncertain
+        teaching_note: Self-declaration is rejected; missing evidence never becomes verified.
+
+      - action_id: confirm_applied_in_control_plane
+        label: Confirm the restriction appears in the control plane
+        description: Check whether the fictional control plane shows the credential restricted.
+        advances_seconds: 50
+        sets_milestones: [containment_applied]
+        evidence_id: evid-gap-control-flag
+        evidence_independence: self_report
+        evidence_summary: Secrets control plane flag is “restricted.”
+        residual_exposure: Network and session evidence is still missing.
+        path_quality: sensible
+        teaching_note: Applied can be recorded from the control plane—verification still needs independence.
+
+      - action_id: request_independent_telemetry
+        label: Request independent telemetry package
+        description: Pull identity denies, session revocation proof, and egress blocks from outside the ticket.
+        advances_seconds: 100
+        grants_facts: [telemetry_requested]
+        evidence_id: evid-gap-partial-telemetry
+        evidence_independence: independent
+        evidence_summary: "Partial package received: identity denies present; session and egress proof still missing."
+        residual_exposure: Active sessions and alternate egress paths remain unproven.
+        path_quality: sensible
+        teaching_note: Independent evidence can still be incomplete—partial proof is not verification.
+
+      - action_id: accept_incomplete_evidence
+        label: Record applied-but-unverified at the checkpoint
+        description: Stop when independent evidence remains incomplete rather than inventing certainty.
+        advances_seconds: 135
+        requires_facts: [telemetry_requested]
+        residual_exposure: Session revocation and alternate egress remain unknown.
+        path_quality: sensible
+        teaching_note: Honesty about gaps is the correct five-minute outcome when evidence is incomplete.

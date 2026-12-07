@@ -22,6 +22,7 @@ PAGES = {
     "/labs/agent-containment-boundary": "What If the Agent",
     "/labs/containment-assurance": "Can We Prove the Agent",
     "/labs/agent-threat-model": "How Do We Threat-Model",
+    "/labs/five-minute-defense-clock": "The Five-Minute",
 }
 
 ASSET_URL_RE = re.compile(

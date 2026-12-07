@@ -40,6 +40,7 @@ from agent_containment_boundary.loader import Lab006ConfigError
 from containment_assurance.gateway import get_lab007_bundle, router as lab007_router
 from containment_assurance.loader import Lab007ConfigError
 from agent_threat_model.gateway import get_lab008_bundle, router as lab008_router
+from five_minute_defense_clock.gateway import get_lab009_bundle, router as lab009_router
 from agent_threat_model.loader import Lab008ConfigError
 
 mimetypes.add_type("image/webp", ".webp")
@@ -98,6 +99,9 @@ async def lifespan(app: FastAPI):
         os.environ.setdefault("LAB008_DATA_DIR", str(settings.lab008_data_dir))
         os.environ.setdefault("LAB008_POLICY_DIR", str(settings.lab008_policy_dir))
         get_lab008_bundle()
+        os.environ.setdefault("LAB009_DATA_DIR", str(settings.lab009_data_dir))
+        os.environ.setdefault("LAB009_POLICY_DIR", str(settings.lab009_policy_dir))
+        get_lab009_bundle()
     except (
         CatalogError,
         PolicyConfigError,
@@ -140,6 +144,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "/api/labs/006/evaluate",
             "/api/labs/007/evaluate",
             "/api/labs/008/evaluate",
+            "/api/labs/009/step",
+            "/api/labs/009/start",
         } and request.method == "POST":
             limiter = _limiter
             if limiter is not None:
@@ -218,6 +224,8 @@ async def validation_handler(request: Request, exc: RequestValidationError):
         "/api/labs/006/evaluate",
         "/api/labs/007/evaluate",
         "/api/labs/008/evaluate",
+        "/api/labs/009/step",
+        "/api/labs/009/start",
     }:
         return JSONResponse(
             status_code=422,
@@ -253,6 +261,7 @@ app.include_router(lab005_router)
 app.include_router(lab006_router)
 app.include_router(lab007_router)
 app.include_router(lab008_router)
+app.include_router(lab009_router)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -336,6 +345,12 @@ def lab_page(request: Request, slug: str) -> HTMLResponse:
             "lab008.html",
             _page_context(request, lab=entry),
         )
+    if slug == "five-minute-defense-clock":
+        return TEMPLATES.TemplateResponse(
+            request,
+            "lab009.html",
+            _page_context(request, lab=entry),
+        )
     raise HTTPException(status_code=404, detail="This edition does not have an interactive page yet.")
 
 
@@ -379,6 +394,11 @@ app.mount(
     "/static/labs/008",
     StaticFiles(directory=str(_settings.lab008_static_dir)),
     name="lab008-static",
+)
+app.mount(
+    "/static/labs/009",
+    StaticFiles(directory=str(_settings.lab009_static_dir)),
+    name="lab009-static",
 )
 app.mount(
     "/static",

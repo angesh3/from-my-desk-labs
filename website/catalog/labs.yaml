@@ -193,3 +193,29 @@ labs:
     homepage_detail: "Connect Labs 001–007 into one system-level threat model covering lifecycle stages, drift, public-model exposure, infrastructure impact, controls, and residual risk."
     homepage_safety: "The scenarios are fictional, and the Lab never scans, executes, or modifies a real system."
     homepage_earlier_description: "Threat modeling the agent means mapping the whole system and lifecycle—not only the model."
+
+  - id: "009"
+    edition_number: 9
+    slug: five-minute-defense-clock
+    title: "The Five-Minute Defense Clock"
+    subtitle: "When a credential alert arrives, the question is not only what to revoke—it is who owns it, what depends on it, and what independent evidence shows the response worked."
+    summary: "A defender-only tabletop: acknowledge a fictional credential alert, make a bounded containment decision under a five-minute simulated clock, and distinguish applied controls from independently verified results."
+    status: published
+    tags:
+      - Incident Response
+      - Credential Exposure
+      - Containment
+      - Evidence
+      - Security
+      - Responsible AI
+    lab_url: /labs/five-minute-defense-clock
+    newsletter_url: "[EDITION_9_NEWSLETTER_URL]"
+    github_url: https://github.com/angesh3/from-my-desk-labs
+    interactive: true
+    featured: false
+    disclaimer: "This Lab is an educational defender tabletop using fictional Cedar Quill Markets data. It does not scan systems, discover or validate real credentials, call external services, revoke credentials, or perform live security operations. Every evaluation returns execution: not_performed."
+    reader_title: "The Five-Minute Defense Clock"
+    homepage_lead: "When a credential alert arrives, what can you safely do in five minutes—and how will you know it worked?"
+    homepage_detail: "Practice ownership discovery, bounded containment, and independent verification under a five-minute simulated clock."
+    homepage_safety: "The scenarios are fictional, and the Lab never touches a real credential, network, or production control plane."
+    homepage_earlier_description: "A five-minute defense clock asks what you can safely contain—and verify—when a credential alert arrives."

@@ -40,6 +40,10 @@ COPY labs/008-agent-threat-model/src /srv/labs/008-agent-threat-model/src
 COPY labs/008-agent-threat-model/policies /srv/labs/008-agent-threat-model/policies
 COPY labs/008-agent-threat-model/examples /srv/labs/008-agent-threat-model/examples
 COPY labs/008-agent-threat-model/static /srv/labs/008-agent-threat-model/static
+COPY labs/009-five-minute-defense-clock/src /srv/labs/009-five-minute-defense-clock/src
+COPY labs/009-five-minute-defense-clock/policies /srv/labs/009-five-minute-defense-clock/policies
+COPY labs/009-five-minute-defense-clock/examples /srv/labs/009-five-minute-defense-clock/examples
+COPY labs/009-five-minute-defense-clock/static /srv/labs/009-five-minute-defense-clock/static
 
 RUN pip install --no-cache-dir .
 
@@ -69,6 +73,9 @@ ENV LAB007_POLICY_DIR=/srv/labs/007-containment-assurance/policies
 ENV LAB008_STATIC_DIR=/srv/labs/008-agent-threat-model/static
 ENV LAB008_DATA_DIR=/srv/labs/008-agent-threat-model/examples
 ENV LAB008_POLICY_DIR=/srv/labs/008-agent-threat-model/policies
+ENV LAB009_STATIC_DIR=/srv/labs/009-five-minute-defense-clock/static
+ENV LAB009_DATA_DIR=/srv/labs/009-five-minute-defense-clock/examples
+ENV LAB009_POLICY_DIR=/srv/labs/009-five-minute-defense-clock/policies
 ENV APP_VERSION=0.4.0
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1

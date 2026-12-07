@@ -210,6 +210,27 @@ def _default_lab008_static_dir() -> Path:
     return Path("/srv/labs/008-agent-threat-model/static")
 
 
+def _default_lab009_data_dir() -> Path:
+    root = _source_repo_root()
+    if root is not None:
+        return root / "labs" / "009-five-minute-defense-clock" / "examples"
+    return Path("/srv/labs/009-five-minute-defense-clock/examples")
+
+
+def _default_lab009_policy_dir() -> Path:
+    root = _source_repo_root()
+    if root is not None:
+        return root / "labs" / "009-five-minute-defense-clock" / "policies"
+    return Path("/srv/labs/009-five-minute-defense-clock/policies")
+
+
+def _default_lab009_static_dir() -> Path:
+    root = _source_repo_root()
+    if root is not None:
+        return root / "labs" / "009-five-minute-defense-clock" / "static"
+    return Path("/srv/labs/009-five-minute-defense-clock/static")
+
+
 class Settings:
     def __init__(self) -> None:
         self.app_version = APP_VERSION
@@ -291,6 +312,15 @@ class Settings:
         self.lab008_static_dir = Path(
             os.environ.get("LAB008_STATIC_DIR") or _default_lab008_static_dir()
         )
+        self.lab009_data_dir = Path(
+            os.environ.get("LAB009_DATA_DIR") or _default_lab009_data_dir()
+        )
+        self.lab009_policy_dir = Path(
+            os.environ.get("LAB009_POLICY_DIR") or _default_lab009_policy_dir()
+        )
+        self.lab009_static_dir = Path(
+            os.environ.get("LAB009_STATIC_DIR") or _default_lab009_static_dir()
+        )
         self.port = int(os.environ.get("PORT", "8080"))
         self.registry_mode = os.environ.get("REGISTRY_PUBLIC", "sanitized").strip().lower()
         self.github_url = os.environ.get(
@@ -326,6 +356,7 @@ REQUIRED_TEMPLATE_FILES = (
     "lab006.html",
     "lab007.html",
     "lab008.html",
+    "lab009.html",
 )
 REQUIRED_GLOBAL_STATIC_FILES = (
     "css/styles.css",
@@ -400,6 +431,9 @@ REQUIRED_LAB008_STATIC_FILES = (
     "agent-system-architecture.svg",
     "agent-data-flow.svg",
 )
+REQUIRED_LAB009_POLICY_FILES = ("defense-clock-policy.yaml",)
+REQUIRED_LAB009_DATA_FILES = ("presets.yaml",)
+REQUIRED_LAB009_STATIC_FILES = ("lab.js",)
 
 
 class ResourceConfigError(RuntimeError):
@@ -459,6 +493,11 @@ def validate_runtime_resources(settings: Settings) -> None:
         path = settings.lab008_static_dir / rel
         if not path.is_file():
             missing.append(f"lab008_static:{rel}")
+
+    for rel in REQUIRED_LAB009_STATIC_FILES:
+        path = settings.lab009_static_dir / rel
+        if not path.is_file():
+            missing.append(f"lab009_static:{rel}")
 
     if not settings.catalog_path.is_file():
         missing.append("catalog:labs.yaml")
@@ -537,6 +576,16 @@ def validate_runtime_resources(settings: Settings) -> None:
         path = settings.lab008_data_dir / name
         if not path.is_file():
             missing.append(f"lab008_data:{name}")
+
+    for name in REQUIRED_LAB009_POLICY_FILES:
+        path = settings.lab009_policy_dir / name
+        if not path.is_file():
+            missing.append(f"lab009_policy:{name}")
+
+    for name in REQUIRED_LAB009_DATA_FILES:
+        path = settings.lab009_data_dir / name
+        if not path.is_file():
+            missing.append(f"lab009_data:{name}")
 
     if missing:
         raise ResourceConfigError(

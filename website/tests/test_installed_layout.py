@@ -62,6 +62,9 @@ def test_non_editable_install_resolves_explicit_paths(tmp_path):
     env["LAB008_DATA_DIR"] = str(REPO_ROOT / "labs" / "008-agent-threat-model" / "examples")
     env["LAB008_POLICY_DIR"] = str(REPO_ROOT / "labs" / "008-agent-threat-model" / "policies")
     env["LAB008_STATIC_DIR"] = str(REPO_ROOT / "labs" / "008-agent-threat-model" / "static")
+    env["LAB009_DATA_DIR"] = str(REPO_ROOT / "labs" / "009-five-minute-defense-clock" / "examples")
+    env["LAB009_POLICY_DIR"] = str(REPO_ROOT / "labs" / "009-five-minute-defense-clock" / "policies")
+    env["LAB009_STATIC_DIR"] = str(REPO_ROOT / "labs" / "009-five-minute-defense-clock" / "static")
     env["POSTHOG_ENABLED"] = "false"
     env["PYTHONDONTWRITEBYTECODE"] = "1"
 
@@ -96,6 +99,7 @@ assert client.get('/labs/verifiable-action-receipts').status_code == 200
 assert client.get('/labs/agent-containment-boundary').status_code == 200
 assert client.get('/labs/containment-assurance').status_code == 200
 assert client.get('/labs/agent-threat-model').status_code == 200
+assert client.get('/labs/five-minute-defense-clock').status_code == 200
 assert client.get('/static/labs/002/system-architecture.svg').status_code == 200
 assert client.get('/static/labs/002/delegated-authority-workflow.svg').status_code == 200
 assert client.get('/static/labs/002/evaluation-flow.svg').status_code == 200
@@ -132,6 +136,11 @@ assert client.get('/static/labs/008/agent-threat-model.svg').status_code == 200
 assert client.get('/static/labs/008/agent-system-architecture.svg').status_code == 200
 assert client.get('/static/labs/008/agent-data-flow.svg').status_code == 200
 assert client.get('/static/labs/008/lab.js').status_code == 200
+
+lab009 = client.post('/api/labs/009/start', json={{'preset_id': 'owner_unknown'}}).json()
+assert lab009['execution'] == 'not_performed'
+assert lab009['clock_display'] == '00:00'
+assert client.get('/static/labs/009/lab.js').status_code == 200
 css = client.get('/static/css/styles.css')
 assert css.status_code == 200
 assert '--navy:' in css.text
