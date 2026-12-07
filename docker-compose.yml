@@ -32,6 +32,9 @@ services:
       LAB008_STATIC_DIR: /srv/labs/008-agent-threat-model/static
       LAB008_DATA_DIR: /srv/labs/008-agent-threat-model/examples
       LAB008_POLICY_DIR: /srv/labs/008-agent-threat-model/policies
+      LAB009_STATIC_DIR: /srv/labs/009-five-minute-defense-clock/static
+      LAB009_DATA_DIR: /srv/labs/009-five-minute-defense-clock/examples
+      LAB009_POLICY_DIR: /srv/labs/009-five-minute-defense-clock/policies
       PORT: "8080"
       POSTHOG_ENABLED: "false"
       POSTHOG_KEY: ""

@@ -31,8 +31,9 @@ LAB005_STATIC = REPO_ROOT / "labs" / "005-verifiable-action-receipts" / "static"
 LAB006_STATIC = REPO_ROOT / "labs" / "006-agent-containment-boundary" / "static"
 LAB007_STATIC = REPO_ROOT / "labs" / "007-containment-assurance" / "static"
 LAB008_STATIC = REPO_ROOT / "labs" / "008-agent-threat-model" / "static"
+LAB009_STATIC = REPO_ROOT / "labs" / "009-five-minute-defense-clock" / "static"
 
-PAGES = ("/", "/labs", "/labs/know-your-agent", "/labs/delegated-authority", "/labs/agent-access-control", "/labs/agent-escalation-boundary", "/labs/verifiable-action-receipts", "/labs/agent-containment-boundary", "/labs/containment-assurance", "/labs/agent-threat-model")
+PAGES = ("/", "/labs", "/labs/know-your-agent", "/labs/delegated-authority", "/labs/agent-access-control", "/labs/agent-escalation-boundary", "/labs/verifiable-action-receipts", "/labs/agent-containment-boundary", "/labs/containment-assurance", "/labs/agent-threat-model", "/labs/five-minute-defense-clock")
 FORBIDDEN_SNIPPETS = (
     "r2.dev",
     "r2.cloudflarestorage",
@@ -61,7 +62,7 @@ def test_global_branding_and_navigation():
         assert "Newsletter" in html
         if path == "/":
             assert "Latest Lab" in html
-            assert 'href="/labs/agent-threat-model"' in html
+            assert 'href="/labs/five-minute-defense-clock"' in html
         if path == "/labs/know-your-agent":
             assert "Know Your Agent" in html
         elif path == "/labs/agent-access-control":
@@ -76,6 +77,8 @@ def test_global_branding_and_navigation():
             assert "What If the Agent" in html
         elif path == "/labs/containment-assurance":
             assert "Can We Prove the Agent" in html
+        elif path == "/labs/five-minute-defense-clock":
+            assert "Five-Minute" in html
         elif path == "/labs/agent-threat-model":
             assert "How Do We Threat-Model" in html
         else:
@@ -101,17 +104,18 @@ def test_homepage_features_latest_lab():
     assert "Latest Lab" in html
     assert "Current edition" not in html
     assert "CURRENT EDITION" not in html
-    assert "Agent Threat Model" in html
-    assert 'href="/labs/agent-threat-model"' in html
-    assert "Explore Lab 008" in html
+    assert "The Five-Minute Defense Clock" in html
+    assert 'href="/labs/five-minute-defense-clock"' in html
+    assert "Explore Lab 009" in html
     assert "Browse all Labs" in html
-    assert "How do we threat-model the complete agentic system—not only the model?" in html
+    assert "When a credential alert arrives, what can you safely do in five minutes" in html
 
 
 def test_homepage_earlier_labs_ordered_newest_first():
     html = client.get("/").text
     assert "Earlier Labs" in html
     earlier_block = html.split("Earlier Labs", 1)[1].split("Follow From My Desk", 1)[0]
+    lab008_earlier = earlier_block.find("/labs/agent-threat-model")
     lab007_pos = earlier_block.find("/labs/containment-assurance")
     lab006_pos = earlier_block.find("/labs/agent-containment-boundary")
     lab005_pos = earlier_block.find("/labs/verifiable-action-receipts")
@@ -119,15 +123,16 @@ def test_homepage_earlier_labs_ordered_newest_first():
     lab003_pos = earlier_block.find("/labs/agent-access-control")
     lab002_pos = earlier_block.find("/labs/delegated-authority")
     lab001_pos = earlier_block.find("/labs/know-your-agent")
-    assert lab007_pos < lab006_pos < lab005_pos < lab004_pos < lab003_pos < lab002_pos < lab001_pos
+    assert lab008_earlier < lab007_pos < lab006_pos < lab005_pos < lab004_pos < lab003_pos < lab002_pos < lab001_pos
     assert "Delegated Authority" in earlier_block
     assert "Agent Access Control" in earlier_block
     assert "The Agent Escalation Boundary" in earlier_block
     assert "Verifiable Action Receipts" in earlier_block
     assert "The Agent Containment Boundary" in earlier_block
     assert "Containment Assurance" in earlier_block
+    assert "Agent Threat Model" in earlier_block
     assert "KYA" not in earlier_block
-    assert "/labs/agent-threat-model" not in earlier_block
+    assert "/labs/five-minute-defense-clock" not in earlier_block
 
 
 def test_homepage_bottom_structure_and_cta():
@@ -142,13 +147,13 @@ def test_homepage_bottom_structure_and_cta():
     assert "https://www.linkedin.com/newsletters/from-my-desk-7492634647890341890/" in html
     assert "https://github.com/angesh3/from-my-desk-labs" in html
     assert "Written and built by Angesh Vikram" in html
-    assert html.count("Explore Lab 008") == 1
+    assert html.count("Explore Lab 009") == 1
 
 
 def test_homepage_latest_lab_excluded_from_earlier_labs():
     html = client.get("/").text
     earlier_block = html.split("Earlier Labs", 1)[1].split("Follow From My Desk", 1)[0]
-    assert "Agent Threat Model" not in earlier_block
+    assert "The Five-Minute Defense Clock" not in earlier_block
 
 
 def test_homepage_single_published_lab_has_no_earlier_section(tmp_path, monkeypatch):
@@ -234,6 +239,7 @@ def test_homepage_latest_lab_selection_updates_with_catalog(tmp_path, monkeypatc
 
 def test_labs_index_ordered_newest_first():
     html = client.get("/labs").text
+    lab009_pos = html.find("/labs/five-minute-defense-clock")
     lab008_pos = html.find("/labs/agent-threat-model")
     lab007_pos = html.find("/labs/containment-assurance")
     lab006_pos = html.find("/labs/agent-containment-boundary")
@@ -242,14 +248,14 @@ def test_labs_index_ordered_newest_first():
     lab003_pos = html.find("/labs/agent-access-control")
     lab002_pos = html.find("/labs/delegated-authority")
     lab001_pos = html.find("/labs/know-your-agent")
-    assert lab008_pos < lab007_pos < lab006_pos < lab005_pos < lab004_pos < lab003_pos < lab002_pos < lab001_pos
+    assert lab009_pos < lab008_pos < lab007_pos < lab006_pos < lab005_pos < lab004_pos < lab003_pos < lab002_pos < lab001_pos
 
 
 def test_catalog_renders_lab_cards():
     home = client.get("/").text
     labs = client.get("/labs").text
-    assert "Agent Threat Model" in home
-    assert "/labs/agent-threat-model" in home
+    assert "The Five-Minute Defense Clock" in home
+    assert "/labs/five-minute-defense-clock" in home
     assert "Know Your Agent" in labs
     assert "Delegated Authority" in labs
     assert "Agent Access Control" in labs
@@ -258,6 +264,7 @@ def test_catalog_renders_lab_cards():
     assert "The Agent Containment Boundary" in labs
     assert "Containment Assurance" in labs
     assert "Agent Threat Model" in labs
+    assert "The Five-Minute Defense Clock" in labs
     assert "Explore lab" in labs or "Explore Lab" in labs
     assert "AI Agents" in labs or "Agent Governance" in labs
     assert "Interactive demo" in labs
@@ -269,7 +276,8 @@ def test_catalog_renders_lab_cards():
     assert "/labs/agent-containment-boundary" in labs
     assert "/labs/containment-assurance" in labs
     assert "/labs/agent-threat-model" in labs
-    assert "Not investment advice" in labs or "No real accounts" in labs or "educational policy prototype" in labs.lower() or "educational receipt prototype" in labs.lower() or "educational containment" in labs.lower() or "educational agent threat" in labs.lower()
+    assert "/labs/five-minute-defense-clock" in labs
+    assert "Not investment advice" in labs or "No real accounts" in labs or "educational policy prototype" in labs.lower() or "educational receipt prototype" in labs.lower() or "educational containment" in labs.lower() or "educational agent threat" in labs.lower() or "educational defender tabletop" in labs.lower()
 
 
 def test_lab004_page_basics():
@@ -826,6 +834,7 @@ def test_static_assets():
         ("/static/labs/008/agent-system-architecture.svg", "image/svg+xml"),
         ("/static/labs/008/agent-data-flow.svg", "image/svg+xml"),
         ("/static/labs/008/lab.js", "javascript"),
+        ("/static/labs/009/lab.js", "javascript"),
     ]
     for url, content_type in assets:
         response = client.get(url)
@@ -1070,3 +1079,67 @@ def test_lab008_source_svg_is_valid_utf8_xml():
         assert b"<title" in data
         assert b"<desc" in data
         assert needle in data
+
+def test_lab009_page_basics():
+    html = client.get("/labs/five-minute-defense-clock").text
+    assert "LAB 009 · THE FIVE-MINUTE DEFENSE CLOCK" in html
+    assert "The Five-Minute" in html
+    assert "Defense Clock" in html
+    assert "When a credential alert arrives" in html
+    assert 'data-preset="owner_unknown"' in html
+    assert 'data-preset="production_dependency"' in html
+    assert 'data-preset="verification_gap"' in html
+    assert "/static/labs/009/lab.js" in html
+    assert 'href="/labs/containment-assurance"' in html
+    assert "EDITION_9_NEWSLETTER_URL" not in html
+    assert "[EDITION_9_NEWSLETTER_URL]" not in html
+    assert "not_performed" in html
+    assert "Five-minute debrief" in html or "five-minute" in html.lower()
+
+
+def test_lab009_api_start_and_step_smoke():
+    start = client.post("/api/labs/009/start", json={"preset_id": "owner_unknown"}).json()
+    assert start["execution"] == "not_performed"
+    assert start["clock_display"] == "00:00"
+    assert start["checkpoint_reached"] is False
+    step = client.post(
+        "/api/labs/009/step",
+        json={
+            "preset_id": "owner_unknown",
+            "action_id": "acknowledge_alert",
+            "elapsed_seconds": 0,
+            "milestones_reached": [],
+            "actions_taken": [],
+            "facts_known": [],
+            "evidence_ids": [],
+        },
+    ).json()
+    assert step["execution"] == "not_performed"
+    assert step["elapsed_seconds"] == 15
+    assert step["clock_display"] == "00:15"
+    assert any(m["kind"] == "alert_acknowledged" and m["reached"] for m in step["milestones"])
+
+
+def test_lab009_newsletter_button_when_published(monkeypatch, tmp_path):
+    catalog = tmp_path / "labs.yaml"
+    dump(
+        catalog,
+        [
+            valid_lab(
+                id="009",
+                edition_number=9,
+                slug="five-minute-defense-clock",
+                title="The Five-Minute Defense Clock",
+                lab_url="/labs/five-minute-defense-clock",
+                newsletter_url="https://example.com/edition-9",
+                interactive=True,
+            )
+        ],
+    )
+    monkeypatch.setenv("CATALOG_PATH", str(catalog))
+    reset_settings_cache()
+    reset_catalog()
+    html = client.get("/labs/five-minute-defense-clock").text
+    assert "data-lab009-newsletter" in html
+    assert "https://example.com/edition-9" in html
+    assert "EDITION_9_NEWSLETTER_URL" not in html

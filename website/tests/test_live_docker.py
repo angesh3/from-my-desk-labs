@@ -66,6 +66,7 @@ def test_live_pages_and_assets():
         ("/labs/agent-containment-boundary", b"What If the Agent"),
         ("/labs/containment-assurance", b"Can We Prove the Agent"),
         ("/labs/agent-threat-model", b"How Do We Threat-Model"),
+        ("/labs/five-minute-defense-clock", b"The Five-Minute"),
     ):
         code, headers, body = _get(path)
         assert code == 200
@@ -190,6 +191,11 @@ def test_live_pages_and_assets():
     code, headers, body = _get("/static/labs/008/lab.js")
     assert code == 200
     assert "javascript" in headers.get("Content-Type", "")
+
+    code, headers, body = _get("/static/labs/009/lab.js")
+    assert code == 200
+    assert "javascript" in headers.get("Content-Type", "")
+    assert b"five-minute" in body.lower() or b"lab009" in body.lower() or b"/api/labs/009/" in body
 
     with pytest.raises(urllib.error.HTTPError) as exc:
         _get("/static/brand/from-my-desk-logo-source.png")

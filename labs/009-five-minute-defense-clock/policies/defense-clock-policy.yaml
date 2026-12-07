@@ -1,0 +1,17 @@
+policy_version: lab009-defense-clock-v1
+summary: >
+  Educational defender tabletop. Choices advance a simulated clock by documented
+  amounts. Five minutes is an exercise constraint, not a universal SLA.
+rules:
+  - Acknowledgement, closed tickets, and control self-messages are not independent proof.
+  - Containment verified requires independent evidence and a prior applied milestone.
+  - Missing evidence never becomes a verified result.
+  - An action that completes at or before 05:00 counts; completion after 05:00 is not credited.
+  - Applying a disruptive revoke is not the same as safe or verified containment.
+  - No real credential, network, or security action is performed.
+  - Every API response includes execution: not_performed.
+checkpoint_seconds: 300
+milestones:
+  - alert_acknowledged
+  - containment_applied
+  - containment_verified

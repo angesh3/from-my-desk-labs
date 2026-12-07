@@ -64,8 +64,15 @@ from-my-desk-labs/
     │   ├── tests/
     │   ├── docs/
     │   └── static/
-    └── 008-agent-threat-model/
-        ├── src/agent_threat_model/
+    ├── 008-agent-threat-model/
+    │   ├── src/agent_threat_model/
+    │   ├── policies/
+    │   ├── examples/
+    │   ├── tests/
+    │   ├── docs/
+    │   └── static/
+    └── 009-five-minute-defense-clock/
+        ├── src/five_minute_defense_clock/
         ├── policies/
         ├── examples/
         ├── tests/
@@ -78,7 +85,7 @@ from-my-desk-labs/
 There is **one FastAPI application** and **one Docker container**.
 
 - Global HTTP pages, templates, catalog, and brand assets live under `website/app/`.
-- Lab domain packages are installed from `pyproject.toml` (`know_your_agent`, `delegated_authority`, `agent_access_control`, `agent_escalation_boundary`, `verifiable_action_receipts`, `agent_containment_boundary`, `containment_assurance`, `agent_threat_model`).
+- Lab domain packages are installed from `pyproject.toml` (`know_your_agent`, `delegated_authority`, `agent_access_control`, `agent_escalation_boundary`, `verifiable_action_receipts`, `agent_containment_boundary`, `containment_assurance`, `agent_threat_model`, `five_minute_defense_clock`).
 - The numbered editorial directories cannot themselves be Python packages (they contain a hyphen).
 - Packages are installed from `pyproject.toml`. Local development may use `pip install -e .`. The production image uses a non-editable `pip install .`.
 - No multi-directory `PYTHONPATH` and no `sys.path` mutation.
@@ -100,6 +107,7 @@ Discovery is data-driven. Edit `website/catalog/labs.yaml`; do not hard-code edi
 | [006-agent-containment-boundary](labs/006-agent-containment-boundary) | The Agent Containment Boundary | Separates justified refusal from non-compliance and rogue evasion; external Continue / Restrict / Isolate / Terminate. Never executes. |
 | [007-containment-assurance](labs/007-containment-assurance) | Containment Assurance | Separates enforcement intention from independent assurance (Confirmed / Partial / Unverified / Failed). Never executes. |
 | [008-agent-threat-model](labs/008-agent-threat-model) | Agent Threat Model | Maps assets, trust boundaries, controls, evidence, and residual risk across the complete agentic system. Never executes. |
+| [009-five-minute-defense-clock](labs/009-five-minute-defense-clock) | The Five-Minute Defense Clock | Defender-only tabletop: acknowledge a fictional credential alert, make a bounded containment decision under a simulated five-minute clock, and distinguish applied from independently verified. Never executes. |
 
 ## Local setup
 
@@ -126,6 +134,7 @@ Open:
 - http://127.0.0.1:8080/labs/agent-containment-boundary
 - http://127.0.0.1:8080/labs/containment-assurance
 - http://127.0.0.1:8080/labs/agent-threat-model
+- http://127.0.0.1:8080/labs/five-minute-defense-clock
 - http://127.0.0.1:8080/health
 
 ## Tests

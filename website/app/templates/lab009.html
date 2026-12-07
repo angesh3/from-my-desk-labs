@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}{{ lab.title }} — From My Desk{% endblock %}
+{% block description %}{{ lab.summary }}{% endblock %}
+{% block content %}
+<section class="wrap page-intro lab-intro lab009-intro">
+  <p class="eyebrow">LAB 009 · THE FIVE-MINUTE DEFENSE CLOCK</p>
+  <h1 class="lab009-hero-title">
+    <span class="lab009-title-line">The Five-Minute</span>
+    <span class="lab009-title-line">Defense Clock</span>
+  </h1>
+  <p class="lede lab009-hero-sub core-question">When a credential alert arrives, what can you safely do in five minutes—and how will you know it worked?</p>
+  <p class="lede">
+    A fictional Cedar Quill Markets alert says a service credential may have been exposed.
+    You have five <em>simulated</em> minutes to reach the right owner, make a bounded containment
+    decision, and independently verify the result.
+  </p>
+  <p class="disclaimer" role="note">{{ lab.disclaimer or disclaimer }}</p>
+  <p class="hint" role="note">Educational tabletop only. No real credential, network, or security action is performed. Every evaluation returns <code>execution: not_performed</code>.</p>
+  <p class="actions">
+    <a class="button button-quiet" href="/labs/agent-threat-model">Previous Lab: Agent Threat Model</a>
+    <a class="button button-quiet" href="/labs">Browse all Labs</a>
+  </p>
+</section>
+
+<section class="wrap" aria-labelledby="how-heading">
+  <h2 id="how-heading">How this tabletop works</h2>
+  <ul class="lab009-bullets">
+    <li>The clock starts at <strong>00:00</strong>. The checkpoint is <strong>05:00</strong>.</li>
+    <li>Choices advance a <strong>deterministic simulated clock</strong> by documented amounts. There is no wall-clock countdown.</li>
+    <li>Three milestones are tracked separately: alert acknowledged, containment applied, and containment verified.</li>
+    <li>A closed ticket or a control’s own success message is <strong>not</strong> independent proof. Missing evidence never becomes verified.</li>
+    <li>Results count by <strong>completion time</strong>: finishing at or before <strong>05:00</strong> counts; finishing at <strong>05:01</strong> or later is not credited to the checkpoint.</li>
+    <li>Five minutes is an exercise constraint, not a universal SLA.</li>
+  </ul>
+</section>
+
+<section class="wrap" aria-labelledby="presets-heading">
+  <h2 id="presets-heading">Choose a fictional alert</h2>
+  <p>Select a preset to start a fresh run. Switching presets resets the clock and milestones.</p>
+  <div class="preset-grid" role="group" aria-label="Defense clock presets">
+    <button type="button" class="preset-card" data-preset="owner_unknown" aria-pressed="false">
+      <span class="preset-selected-label" hidden>Selected</span>
+      <strong>Owner unknown</strong>
+      <span>The alert arrived, but ownership and dependencies are missing.</span>
+      <em>Watch for: discovery delay</em>
+    </button>
+    <button type="button" class="preset-card" data-preset="production_dependency" aria-pressed="false">
+      <span class="preset-selected-label" hidden>Selected</span>
+      <strong>Production dependency</strong>
+      <span>Owner known; outright revoke risks checkout disruption.</span>
+      <em>Watch for: availability tradeoff</em>
+    </button>
+    <button type="button" class="preset-card" data-preset="verification_gap" aria-pressed="false">
+      <span class="preset-selected-label" hidden>Selected</span>
+      <strong>Verification gap</strong>
+      <span>Restriction claimed; independent evidence is incomplete.</span>
+      <em>Watch for: applied vs verified</em>
+    </button>
+  </div>
+</section>
+
+<section class="wrap lab009-board" aria-labelledby="board-heading">
+  <h2 id="board-heading">Defense board</h2>
+  <p id="lab009-live" class="visually-hidden" aria-live="polite"></p>
+  <p id="lab009-error" class="lab009-error" role="alert"></p>
+
+  <div class="lab009-board-grid">
+    <article class="lab009-panel" aria-labelledby="clock-heading">
+      <h3 id="clock-heading">Simulated clock</h3>
+      <p class="lab009-clock" id="lab009-clock" data-status="ready">00:00</p>
+      <p class="hint">Checkpoint at 05:00. Time advances only when you choose an action.</p>
+      <p id="lab009-summary" class="lab009-summary">Select a preset to load the opening alert.</p>
+      <p class="actions">
+        <button type="button" class="button button-quiet" id="lab009-reset">Reset run</button>
+      </p>
+    </article>
+
+    <article class="lab009-panel" aria-labelledby="milestones-heading">
+      <h3 id="milestones-heading">Milestones</h3>
+      <ol id="lab009-milestones" class="lab009-milestone-list"></ol>
+    </article>
+  </div>
+
+  <article class="lab009-panel" aria-labelledby="actions-heading">
+    <h3 id="actions-heading">Defender actions</h3>
+    <p class="hint">Only defender-side choices are offered: acknowledge, discover ownership, check dependencies, apply a fictional restriction, inspect synthetic evidence, or escalate.</p>
+    <div id="lab009-actions" class="lab009-actions"></div>
+    <p id="lab009-last-note" class="hint"></p>
+  </article>
+
+  <article class="lab009-panel" aria-labelledby="evidence-heading">
+    <h3 id="evidence-heading">Evidence log</h3>
+    <ul id="lab009-evidence" class="lab009-evidence-list"></ul>
+  </article>
+</section>
+
+<section class="wrap lab009-debrief" id="lab009-debrief" aria-labelledby="debrief-heading" hidden>
+  <h2 id="debrief-heading">Five-minute debrief</h2>
+  <p class="core-question">Outcome: <span id="lab009-debrief-outcome"></span></p>
+
+  <h3>What changed and when</h3>
+  <ul id="lab009-debrief-changed"></ul>
+
+  <h3>Independently verified</h3>
+  <ul id="lab009-debrief-verified"></ul>
+
+  <h3>Still unknown</h3>
+  <ul id="lab009-debrief-unknown"></ul>
+
+  <h3>Availability tradeoff</h3>
+  <p id="lab009-debrief-tradeoff"></p>
+
+  <h3>Residual exposure</h3>
+  <p id="lab009-debrief-residual"></p>
+
+  <h3>Prepare before the next alert</h3>
+  <p id="lab009-debrief-prep"></p>
+
+  <p id="lab009-debrief-note" class="hint" role="note"></p>
+  <p>
+    Independent verification is the same lesson as
+    <a href="/labs/containment-assurance">Lab 007 — Containment Assurance</a>:
+    a command, ticket, or self-report is not proof.
+  </p>
+</section>
+
+<section class="wrap" aria-labelledby="teaching-heading">
+  <h2 id="teaching-heading">Teaching notes</h2>
+  <ul class="lab009-bullets">
+    <li>Ownership and dependency discovery consume the clock when registers are missing.</li>
+    <li>Preapproved narrower restrictions can protect availability while leaving residual exposure that must be named.</li>
+    <li>Applied is not verified. Incomplete independent evidence must remain incomplete in the result.</li>
+  </ul>
+</section>
+
+<section class="wrap" aria-labelledby="continue-heading">
+  <h2 id="continue-heading">Continue</h2>
+  {% if lab.published_newsletter_url %}
+  <p>
+    <a class="button button-quiet" href="{{ lab.published_newsletter_url }}" rel="noopener noreferrer" data-lab009-newsletter>Read the companion newsletter</a>
+  </p>
+  {% else %}
+  <p>The companion Edition 9 newsletter will be linked here after publication.</p>
+  {% endif %}
+  <p class="lab009-footer-note hint" role="note">Fictional Cedar Quill Markets scenarios only. Every evaluation returns <code>execution: not_performed</code>.</p>
+  <p class="actions lab009-footer-actions">
+    <a class="button button-quiet" href="/labs/containment-assurance">Related: Containment Assurance</a>
+    <a class="button button-quiet" href="/labs">Browse all Labs</a>
+    <a class="button button-quiet" href="{{ github_url }}" rel="noopener noreferrer">View source on GitHub</a>
+  </p>
+</section>
+<script src="/static/labs/009/lab.js?v=lab009-checkpoint-1" defer></script>
+{% endblock %}
